@@ -1,19 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}編輯紀錄{% endblock %}
 
-
-
-
 {% block content %}
 <section class="content-area">
-<h2>編輯紀錄</h2>
-<p class="muted">日期：{{ entry.the_date.isoformat() }} ｜ 學生：{{ entry.student.name }}</p>
-<form action="" method="post" class="add-form">
-<textarea name="content" rows="5" required>{{ entry.content }}</textarea>
-<div class="right">
-<a class="btn" href="{{ url_for('index', date=entry.the_date.isoformat(), student_id=entry.student_id) }}">取消</a>
-<button type="submit" class="btn btn-primary">儲存</button>
-</div>
-</form>
+  <h2>編輯紀錄</h2>
+  <p class="muted">日期：{{ entry.the_date.isoformat() }} ｜ 學生：{{ entry.student.name }}</p>
+  <form action="" method="post" class="add-form">
+    <textarea name="content" rows="5" required>{{ entry.content }}</textarea>
+    <div class="right">
+      <a class="btn" href="{{ url_for('index', date=entry.the_date.isoformat(), student_id=entry.student_id) }}">取消</a>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
 </section>
 {% endblock %}
