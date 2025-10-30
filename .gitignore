@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# SQLite database
+learning_log.db
+
+# venv 虛擬環境
+venv/
+.env/
+
+# 系統文件
+.DS_Store
+Thumbs.db

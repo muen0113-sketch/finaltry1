@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}學習進度聯絡簿{% endblock %}
+
+{% block content %}
+<section class="controls">
+  <!-- 上方：學生、月份、日期選擇器 -->
+  <form action="/" method="get" class="controls-form" id="dateForm">
+    <div class="row">
+      <label>
+        學生
+        <select name="student_id" id="studentSelect">
+          {% for s in students %}
+            <option value="{{ s.id }}" {% if s.id == selected_student_id %}selected{% endif %}>
+              {{ s.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        選擇月份
+        <input type="month" name="month" id="monthPicker" value="{{ month_for_picker }}" />
+      </label>
+
+      <label>
+        選擇日期
+        <input type="date" name="date" id="datePicker" value="{{ selected_date.isoformat() }}" />
+      </label>
+
+      <button type="submit" class="btn">前往</button>
+    </div>
+  </form>
+
+  <div class="date-banner">
+    <div>
+      <div class="date-text">{{ selected_date.strftime('%Y-%m-%d') }}</div>
+      <div class="weekday">{{ weekday_text }}</div>
+    </div>
+    <div class="export-buttons">
+      <a class="btn" href="{{ url_for('export_csv', month=month_for_picker, student_id=selected_student_id) }}">匯出 CSV</a>
+      <a class="btn" href="{{ url_for('export_pdf', month=month_for_picker, student_id=selected_student_id) }}">匯出 PDF</a>
+    </div>
+  </div>
+</section>
+
+<!-- 中間區塊：顯示紀錄 -->
+<section class="content-area">
+  <h2>
+    今日紀錄（{{ (students | selectattr('id','equalto',selected_student_id) | map(attribute='name') | list | first) or '' }}）
+  </h2>
+
+  {% if entries %}
+    <ul class="entry-list">
+      {% for e in entries %}
+        <li class="entry-item">
+          <div class="entry-content">• {{ e.content }}</div>
+          <div class="entry-actions">
+            <a class="btn" href="{{ url_for('edit_entry', entry_id=e.id) }}">編輯</a>
+            <form action="{{ url_for('delete_entry', entry_id=e.id) }}" method="post" class="inline-form">
+              <button type="submit" class="btn btn-danger" title="刪除此筆">刪除</button>
+            </form>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">這天還沒有任何紀錄，請在下方新增。</p>
+  {% endif %}
+</section>
+
+<!-- 下方：新增紀錄 -->
+<aside class="add-panel">
+  <h3>新增紀錄</h3>
+  <form action="{{ url_for('add_entry') }}" method="post" class="add-form">
+    <input type="hidden" name="the_date" value="{{ selected_date.isoformat() }}" />
+    <input type="hidden" name="student_id" value="{{ selected_student_id }}" />
+    <textarea name="content" rows="3" placeholder="請輸入內容（例如：完成 Ch.4 習題 1-10；複習微積分極限 等）" required></textarea>
+    <div class="right">
+      <button type="submit" class="btn btn-primary">新增</button>
+    </div>
+  </form>
+</aside>
+
+<!-- 新增學生 -->
+<section class="add-student-panel">
+  <h3>新增學生</h3>
+  <form action="{{ url_for('add_student') }}" method="post" class="add-form">
+    <input type="text" name="name" placeholder="學生姓名" required />
+    <button type="submit" class="btn">新增學生</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const monthPicker = document.getElementById('monthPicker');
+  const datePicker = document.getElementById('datePicker');
+  const studentSelect = document.getElementById('studentSelect');
+
+  monthPicker.addEventListener('change', () => {
+    const [y, m] = monthPicker.value.split('-').map(Number);
+    if (!datePicker.value) {
+      datePicker.value = `${y}-${String(m).padStart(2,'0')}-01`;
+      return;
+    }
+    const d = new Date(datePicker.value);
+    if ((d.getFullYear() !== y) || (d.getMonth()+1 !== m)) {
+      datePicker.value = `${y}-${String(m).padStart(2,'0')}-01`;
+    }
+  });
+
+  // 切換學生時自動送出
+  studentSelect.addEventListener('change', () => {
+    document.getElementById('dateForm').submit();
+  });
+</script>
+{% endblock %}
